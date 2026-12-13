@@ -1,0 +1,1497 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#0A0A0A" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <title>Escalas de Trabalho</title>
+  <style>
+    :root {
+      --bg: #0A0A0A;
+      --surface: #141414;
+      --surface-2: #1E1E1E;
+      --surface-3: #282828;
+      --border: #2E2E2E;
+      --accent: #CCFF00;
+      --accent-hover: #B8E600;
+      --accent-dim: rgba(204, 255, 0, 0.12);
+      --text: #F4F4F5;
+      --text-muted: #A1A1AA;
+      --danger: #FF4D4D;
+      --danger-dim: rgba(255, 77, 77, 0.14);
+      --radius: 12px;
+      --radius-sm: 8px;
+      --shadow: 0 8px 28px rgba(0, 0, 0, 0.55);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, Helvetica, Arial, sans-serif;
+      background-color: var(--bg);
+      color: var(--text);
+      min-height: 100dvh;
+      line-height: 1.45;
+      padding-bottom: env(safe-area-inset-bottom);
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    /* ===== LOADING OVERLAY ===== */
+    #loading-screen {
+      position: fixed;
+      inset: 0;
+      background: var(--bg);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 14px;
+      z-index: 999;
+    }
+
+    .spinner {
+      width: 38px;
+      height: 38px;
+      border: 3px solid var(--surface-3);
+      border-top-color: var(--accent);
+      border-radius: 50%;
+      animation: spin 0.75s linear infinite;
+    }
+
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+
+    /* ===== LOGIN SCREEN ===== */
+    #login-screen {
+      min-height: 100dvh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+
+    .login-card {
+      width: 100%;
+      max-width: 400px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 28px 24px;
+      box-shadow: var(--shadow);
+    }
+
+    .login-brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 24px;
+    }
+
+    .brand-icon {
+      width: 44px;
+      height: 44px;
+      border-radius: 10px;
+      background: var(--accent);
+      color: #0A0A0A;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 900;
+      font-size: 20px;
+      flex-shrink: 0;
+    }
+
+    .login-brand h1 {
+      font-size: 1.25rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+    }
+
+    .login-brand p {
+      font-size: 0.85rem;
+      color: var(--text-muted);
+    }
+
+    .form-group {
+      margin-bottom: 16px;
+    }
+
+    .form-group label {
+      display: block;
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: var(--text-muted);
+      margin-bottom: 6px;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    input, select, textarea {
+      width: 100%;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      color: var(--text);
+      padding: 12px 14px;
+      font-size: 16px; /* Evita zoom automático no iOS */
+      font-family: inherit;
+      outline: none;
+      transition: border-color 0.2s, box-shadow 0.2s;
+    }
+
+    input:focus, select:focus, textarea:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px var(--accent-dim);
+    }
+
+    input[type="date"]::-webkit-calendar-picker-indicator,
+    input[type="time"]::-webkit-calendar-picker-indicator {
+      filter: invert(1);
+      cursor: pointer;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      border: none;
+      border-radius: var(--radius-sm);
+      padding: 12px 18px;
+      font-size: 0.95rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: background 0.18s, transform 0.1s, opacity 0.18s;
+      font-family: inherit;
+    }
+
+    .btn:active {
+      transform: scale(0.98);
+    }
+
+    .btn-primary {
+      background: var(--accent);
+      color: #0A0A0A;
+      width: 100%;
+    }
+
+    .btn-primary:hover {
+      background: var(--accent-hover);
+    }
+
+    .btn-secondary {
+      background: var(--surface-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+    }
+
+    .btn-secondary:hover {
+      background: var(--surface-3);
+    }
+
+    .btn-danger {
+      background: var(--danger-dim);
+      color: var(--danger);
+      border: 1px solid rgba(255, 77, 77, 0.35);
+    }
+
+    .btn-danger:hover {
+      background: rgba(255, 77, 77, 0.25);
+    }
+
+    .btn-icon {
+      width: 36px;
+      height: 36px;
+      padding: 0;
+      border-radius: var(--radius-sm);
+      background: var(--surface-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+    }
+
+    .btn-icon:hover {
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+
+    .error-msg {
+      background: var(--danger-dim);
+      border: 1px solid rgba(255, 77, 77, 0.35);
+      color: #FF8080;
+      padding: 10px 12px;
+      border-radius: var(--radius-sm);
+      font-size: 0.85rem;
+      margin-bottom: 16px;
+    }
+
+    /* ===== APP LAYOUT ===== */
+    #app-screen {
+      max-width: 960px;
+      margin: 0 auto;
+      padding: 0 14px 96px;
+    }
+
+    header.topbar {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: rgba(10, 10, 10, 0.92);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border);
+      padding: calc(12px + env(safe-area-inset-top)) 0 12px;
+      margin-bottom: 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .topbar-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .topbar-logo {
+      width: 36px;
+      height: 36px;
+      border-radius: 8px;
+      background: var(--accent);
+      color: #0A0A0A;
+      font-weight: 900;
+      font-size: 16px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .topbar-title {
+      font-size: 1.05rem;
+      font-weight: 700;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .role-badge {
+      display: inline-block;
+      font-size: 0.7rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      padding: 2px 7px;
+      border-radius: 999px;
+      margin-top: 2px;
+    }
+
+    .role-admin {
+      background: var(--accent-dim);
+      color: var(--accent);
+      border: 1px solid rgba(204, 255, 0, 0.35);
+    }
+
+    .role-viewer {
+      background: var(--surface-2);
+      color: var(--text-muted);
+      border: 1px solid var(--border);
+    }
+
+    .topbar-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    /* ===== MONTH CONTROLS ===== */
+    .month-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 10px 12px;
+      margin-bottom: 14px;
+    }
+
+    .month-nav {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .month-label {
+      font-size: 1.05rem;
+      font-weight: 700;
+      text-transform: capitalize;
+      min-width: 155px;
+      text-align: center;
+    }
+
+    .btn-today {
+      padding: 7px 12px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      background: var(--surface-2);
+      color: var(--accent);
+      border: 1px solid rgba(204, 255, 0, 0.3);
+      border-radius: var(--radius-sm);
+      cursor: pointer;
+    }
+
+    .btn-today:hover {
+      background: var(--accent-dim);
+    }
+
+    /* ===== SUMMARY STRIP ===== */
+    .summary-strip {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      padding-bottom: 6px;
+      margin-bottom: 14px;
+      scrollbar-width: thin;
+      scrollbar-color: var(--surface-3) transparent;
+    }
+
+    .summary-pill {
+      flex-shrink: 0;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 6px 12px;
+      font-size: 0.8rem;
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      cursor: pointer;
+      transition: border-color 0.15s, background 0.15s;
+    }
+
+    .summary-pill:hover,
+    .summary-pill.active {
+      border-color: var(--accent);
+      background: var(--accent-dim);
+    }
+
+    .summary-pill .dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+    }
+
+    .summary-pill .count {
+      font-weight: 800;
+      color: var(--accent);
+    }
+
+    /* ===== CALENDAR ===== */
+    .calendar-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 12px;
+      margin-bottom: 18px;
+    }
+
+    .weekdays-grid {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 4px;
+      margin-bottom: 8px;
+      text-align: center;
+    }
+
+    .weekday {
+      font-size: 0.72rem;
+      font-weight: 700;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      padding: 4px 0;
+    }
+
+    .days-grid {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 5px;
+    }
+
+    .day-cell {
+      min-height: 58px;
+      background: var(--surface-2);
+      border: 1px solid transparent;
+      border-radius: var(--radius-sm);
+      padding: 5px 4px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: flex-start;
+      gap: 4px;
+      cursor: pointer;
+      transition: border-color 0.15s, background 0.15s;
+      position: relative;
+    }
+
+    .day-cell:hover {
+      border-color: #444;
+    }
+
+    .day-cell.empty {
+      background: transparent;
+      cursor: default;
+      pointer-events: none;
+    }
+
+    .day-cell.today {
+      border-color: rgba(204, 255, 0, 0.55);
+    }
+
+    .day-cell.today .day-num {
+      color: var(--accent);
+      font-weight: 800;
+    }
+
+    .day-cell.selected {
+      background: var(--accent-dim);
+      border-color: var(--accent);
+    }
+
+    .day-num {
+      font-size: 0.85rem;
+      font-weight: 600;
+      line-height: 1;
+    }
+
+    .day-dots {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 3px;
+      width: 100%;
+    }
+
+    .day-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+    }
+
+    .day-tag-desktop {
+      display: none;
+      width: 100%;
+      font-size: 0.65rem;
+      font-weight: 700;
+      padding: 2px 4px;
+      border-radius: 4px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      text-align: left;
+      color: #0A0A0A;
+    }
+
+    @media (min-width: 700px) {
+      .day-cell {
+        min-height: 82px;
+        align-items: flex-start;
+        padding: 6px;
+      }
+      .day-dots {
+        display: none;
+      }
+      .day-tag-desktop {
+        display: block;
+      }
+    }
+
+    /* ===== LIST SECTION ===== */
+    .list-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    .list-title {
+      font-size: 1rem;
+      font-weight: 700;
+    }
+
+    .view-tabs {
+      display: flex;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 3px;
+      gap: 3px;
+    }
+
+    .view-tab {
+      background: transparent;
+      color: var(--text-muted);
+      border: none;
+      border-radius: 6px;
+      padding: 6px 12px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .view-tab.active {
+      background: var(--accent);
+      color: #0A0A0A;
+    }
+
+    .shifts-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .shift-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-left: 4px solid var(--accent);
+      border-radius: var(--radius);
+      padding: 14px;
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .shift-info {
+      min-width: 0;
+      flex: 1;
+    }
+
+    .shift-top {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 6px;
+    }
+
+    .shift-type-badge {
+      display: inline-block;
+      font-size: 0.76rem;
+      font-weight: 800;
+      padding: 3px 9px;
+      border-radius: 6px;
+      color: #0A0A0A;
+      text-transform: uppercase;
+      letter-spacing: 0.02em;
+    }
+
+    .shift-date-text {
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: var(--text);
+      text-transform: capitalize;
+    }
+
+    .shift-meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      font-size: 0.84rem;
+      color: var(--text-muted);
+      margin-top: 4px;
+    }
+
+    .shift-obs {
+      margin-top: 8px;
+      font-size: 0.85rem;
+      color: #D4D4D8;
+      background: var(--surface-2);
+      padding: 8px 10px;
+      border-radius: var(--radius-sm);
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+
+    .shift-actions {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    @media (min-width: 520px) {
+      .shift-actions {
+        flex-direction: row;
+      }
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: 36px 20px;
+      background: var(--surface);
+      border: 1px dashed var(--border);
+      border-radius: var(--radius);
+      color: var(--text-muted);
+      font-size: 0.92rem;
+    }
+
+    /* ===== FLOATING ACTION BUTTON (ADMIN) ===== */
+    .fab {
+      position: fixed;
+      right: 20px;
+      bottom: calc(20px + env(safe-area-inset-bottom));
+      width: 58px;
+      height: 58px;
+      border-radius: 50%;
+      background: var(--accent);
+      color: #0A0A0A;
+      border: none;
+      font-size: 30px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 8px 24px rgba(204, 255, 0, 0.35);
+      cursor: pointer;
+      z-index: 50;
+      transition: transform 0.15s, background 0.15s;
+    }
+
+    .fab:hover {
+      background: var(--accent-hover);
+      transform: scale(1.05);
+    }
+
+    .fab:active {
+      transform: scale(0.95);
+    }
+
+    /* ===== MODAL ===== */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.78);
+      backdrop-filter: blur(4px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 100;
+    }
+
+    .modal-card {
+      width: 100%;
+      max-width: 460px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 22px;
+      box-shadow: var(--shadow);
+      max-height: 92dvh;
+      overflow-y: auto;
+    }
+
+    .modal-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 18px;
+    }
+
+    .modal-header h2 {
+      font-size: 1.1rem;
+      font-weight: 700;
+    }
+
+    .time-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .modal-footer {
+      display: flex;
+      gap: 10px;
+      margin-top: 20px;
+    }
+
+    .modal-footer .btn {
+      flex: 1;
+    }
+
+    /* ===== TOAST ===== */
+    #toast {
+      position: fixed;
+      left: 50%;
+      bottom: calc(24px + env(safe-area-inset-bottom));
+      transform: translateX(-50%) translateY(20px);
+      background: var(--surface-3);
+      color: var(--text);
+      border: 1px solid var(--accent);
+      padding: 10px 18px;
+      border-radius: 999px;
+      font-size: 0.88rem;
+      font-weight: 600;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.22s, transform 0.22s;
+      z-index: 200;
+      white-space: nowrap;
+    }
+
+    #toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+  </style>
+</head>
+<body>
+
+  <!-- LOADING -->
+  <div id="loading-screen">
+    <div class="spinner"></div>
+    <span style="color: var(--text-muted); font-size: 0.9rem;">Conectando...</span>
+  </div>
+
+  <!-- LOGIN -->
+  <section id="login-screen" class="hidden">
+    <div class="login-card">
+      <div class="login-brand">
+        <div class="brand-icon">ET</div>
+        <div>
+          <h1>Escalas de Trabalho</h1>
+          <p>Acesso restrito • Cadastro e acompanhamento</p>
+        </div>
+      </div>
+
+      <div id="login-error" class="error-msg hidden"></div>
+
+      <form id="login-form">
+        <div class="form-group">
+          <label for="login-email">E-mail</label>
+          <input type="email" id="login-email" required autocomplete="email" placeholder="seu@email.com" />
+        </div>
+        <div class="form-group">
+          <label for="login-password">Senha</label>
+          <input type="password" id="login-password" required autocomplete="current-password" placeholder="••••••••" />
+        </div>
+        <button type="submit" class="btn btn-primary" id="btn-login">Entrar</button>
+      </form>
+    </div>
+  </section>
+
+  <!-- APP PRINCIPAL -->
+  <main id="app-screen" class="hidden">
+    <header class="topbar">
+      <div class="topbar-left">
+        <div class="topbar-logo">ET</div>
+        <div style="min-width: 0;">
+          <div class="topbar-title">Escalas de Trabalho</div>
+          <span id="role-badge" class="role-badge role-viewer">Acompanhamento</span>
+        </div>
+      </div>
+      <div class="topbar-actions">
+        <button class="btn btn-secondary" id="btn-logout" style="padding: 8px 12px; font-size: 0.82rem;">Sair</button>
+      </div>
+    </header>
+
+    <!-- NAVEGAÇÃO DE MÊS -->
+    <section class="month-bar">
+      <div class="month-nav">
+        <button class="btn-icon" id="btn-prev-month" aria-label="Mês anterior">&#8249;</button>
+        <div class="month-label" id="month-label">---</div>
+        <button class="btn-icon" id="btn-next-month" aria-label="Próximo mês">&#8250;</button>
+      </div>
+      <button class="btn-today" id="btn-today">Hoje</button>
+    </section>
+
+    <!-- RESUMO / FILTRO POR TIPO -->
+    <section class="summary-strip" id="summary-strip"></section>
+
+    <!-- CALENDÁRIO MENSAL -->
+    <section class="calendar-card">
+      <div class="weekdays-grid">
+        <div class="weekday">Dom</div>
+        <div class="weekday">Seg</div>
+        <div class="weekday">Ter</div>
+        <div class="weekday">Qua</div>
+        <div class="weekday">Qui</div>
+        <div class="weekday">Sex</div>
+        <div class="weekday">Sáb</div>
+      </div>
+      <div class="days-grid" id="days-grid"></div>
+    </section>
+
+    <!-- LISTA DE ESCALAS -->
+    <section>
+      <div class="list-header">
+        <h2 class="list-title" id="list-title">Escalas do mês</h2>
+        <div class="view-tabs">
+          <button class="view-tab active" id="tab-month">Mês todo</button>
+          <button class="view-tab" id="tab-day">Dia selecionado</button>
+        </div>
+      </div>
+      <div class="shifts-list" id="shifts-list"></div>
+    </section>
+
+    <!-- BOTÃO FLUTUANTE (SOMENTE ADMIN) -->
+    <button class="fab hidden" id="btn-add-fab" aria-label="Nova escala" title="Cadastrar escala">+</button>
+  </main>
+
+  <!-- MODAL CADASTRO / EDIÇÃO (SOMENTE ADMIN) -->
+  <div class="modal-backdrop hidden" id="shift-modal">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h2 id="modal-title">Nova Escala</h2>
+        <button class="btn-icon" id="btn-close-modal" aria-label="Fechar">&times;</button>
+      </div>
+      <form id="shift-form">
+        <input type="hidden" id="shift-id" />
+
+        <div class="form-group">
+          <label for="shift-date">Data</label>
+          <input type="date" id="shift-date" required />
+        </div>
+
+        <div class="form-group">
+          <label for="shift-type">Tipo de Escala</label>
+          <select id="shift-type" required></select>
+        </div>
+
+        <div class="time-row">
+          <div class="form-group">
+            <label for="shift-start">Início</label>
+            <input type="time" id="shift-start" />
+          </div>
+          <div class="form-group">
+            <label for="shift-end">Término</label>
+            <input type="time" id="shift-end" />
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label for="shift-location">Local / Posto (opcional)</label>
+          <input type="text" id="shift-location" placeholder="Ex: Açude Velho, Parque do Povo..." />
+        </div>
+
+        <div class="form-group">
+          <label for="shift-notes">Observações (opcional)</label>
+          <textarea id="shift-notes" rows="3" placeholder="Detalhes adicionais da escala..."></textarea>
+        </div>
+
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" id="btn-cancel-modal">Cancelar</button>
+          <button type="submit" class="btn btn-primary" id="btn-save-shift">Salvar</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- TOAST -->
+  <div id="toast"></div>
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+    import {
+      getAuth,
+      signInWithEmailAndPassword,
+      signOut,
+      onAuthStateChanged
+    } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+    import {
+      getFirestore,
+      collection,
+      addDoc,
+      updateDoc,
+      deleteDoc,
+      doc,
+      onSnapshot,
+      query,
+      orderBy,
+      serverTimestamp
+    } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+    // ============================================================
+    // 1. CONFIGURAÇÃO DO FIREBASE (SUBSTITUA PELOS SEUS DADOS)
+    // ============================================================
+    const firebaseConfig = {
+  	apiKey: "AIzaSyDpET3uwXJyt1QKY4TMUheSNEI-jBL-oKM",
+	authDomain: "escalasthiago-1fe6f.firebaseapp.com",
+	projectId: "escalasthiago-1fe6f",
+	storageBucket: "escalasthiago-1fe6f.firebasestorage.app",
+	messagingSenderId: "964788015730",
+	appId: "1:964788015730:web:9e73ec625344504641e8eb"
+	};
+
+    // E-mail com permissão de cadastro/edição/exclusão (o seu e-mail)
+    // Qualquer outro e-mail cadastrado no Firebase Auth (ex: Andreza) entrará em modo Acompanhamento.
+    const ADMIN_EMAIL = "thiagolins.adv@gmail.com";
+
+    // ============================================================
+    // 2. TIPOS DE ESCALA E CORES DE IDENTIFICAÇÃO
+    // ============================================================
+    const SHIFT_TYPES = [
+      { name: "Escala ordinária", color: "#CCFF00" },
+      { name: "Hora extra",       color: "#38BDF8" },
+      { name: "Plantão",          color: "#FACC15" },
+      { name: "Plantão Blitz",    color: "#FB923C" },
+      { name: "Plantão Corrida",  color: "#4ADE80" },
+      { name: "Plantão Pnatrans", color: "#A78BFA" },
+      { name: "Plantão PP",       color: "#F472B6" },
+      { name: "Plantão Galante",  color: "#2DD4BF" },
+      { name: "Compensação",      color: "#94A3B8" },
+      { name: "Banco de Horas",   color: "#E2E8F0" }
+    ];
+
+    const SHIFT_COLOR_MAP = Object.fromEntries(SHIFT_TYPES.map(t => [t.name, t.color]));
+
+    // Inicialização Firebase
+    const app = initializeApp(firebaseConfig);
+    const auth = getAuth(app);
+    const db = getFirestore(app);
+
+    // ============================================================
+    // 3. ESTADO DA APLICAÇÃO
+    // ============================================================
+    const today = new Date();
+    let currentYear = today.getFullYear();
+    let currentMonth = today.getMonth(); // 0-11
+    let selectedDateStr = formatDateISO(today.getFullYear(), today.getMonth(), today.getDate());
+    let viewMode = "month"; // "month" | "day"
+    let activeTypeFilter = null; // null ou nome do tipo
+    let isAdmin = false;
+    let allShifts = [];
+    let unsubscribeShifts = null;
+
+    // ============================================================
+    // 4. ELEMENTOS DO DOM
+    // ============================================================
+    const loadingScreen = document.getElementById("loading-screen");
+    const loginScreen = document.getElementById("login-screen");
+    const appScreen = document.getElementById("app-screen");
+    const loginForm = document.getElementById("login-form");
+    const loginError = document.getElementById("login-error");
+    const btnLogin = document.getElementById("btn-login");
+    const btnLogout = document.getElementById("btn-logout");
+    const roleBadge = document.getElementById("role-badge");
+
+    const monthLabel = document.getElementById("month-label");
+    const btnPrevMonth = document.getElementById("btn-prev-month");
+    const btnNextMonth = document.getElementById("btn-next-month");
+    const btnToday = document.getElementById("btn-today");
+    const summaryStrip = document.getElementById("summary-strip");
+    const daysGrid = document.getElementById("days-grid");
+
+    const listTitle = document.getElementById("list-title");
+    const tabMonth = document.getElementById("tab-month");
+    const tabDay = document.getElementById("tab-day");
+    const shiftsList = document.getElementById("shifts-list");
+
+    const btnAddFab = document.getElementById("btn-add-fab");
+    const shiftModal = document.getElementById("shift-modal");
+    const modalTitle = document.getElementById("modal-title");
+    const shiftForm = document.getElementById("shift-form");
+    const shiftIdInput = document.getElementById("shift-id");
+    const shiftDateInput = document.getElementById("shift-date");
+    const shiftTypeSelect = document.getElementById("shift-type");
+    const shiftStartInput = document.getElementById("shift-start");
+    const shiftEndInput = document.getElementById("shift-end");
+    const shiftLocationInput = document.getElementById("shift-location");
+    const shiftNotesInput = document.getElementById("shift-notes");
+    const btnCloseModal = document.getElementById("btn-close-modal");
+    const btnCancelModal = document.getElementById("btn-cancel-modal");
+    const btnSaveShift = document.getElementById("btn-save-shift");
+    const toastEl = document.getElementById("toast");
+
+    // Popula o select de tipos de escala
+    SHIFT_TYPES.forEach(type => {
+      const opt = document.createElement("option");
+      opt.value = type.name;
+      opt.textContent = type.name;
+      shiftTypeSelect.appendChild(opt);
+    });
+
+    // ============================================================
+    // 5. UTILITÁRIOS
+    // ============================================================
+    function formatDateISO(year, monthIndex, day) {
+      const m = String(monthIndex + 1).padStart(2, "0");
+      const d = String(day).padStart(2, "0");
+      return `${year}-${m}-${d}`;
+    }
+
+    function parseLocalDate(dateStr) {
+      const [y, m, d] = dateStr.split("-").map(Number);
+      return new Date(y, m - 1, d);
+    }
+
+    function formatDisplayDate(dateStr) {
+      const dt = parseLocalDate(dateStr);
+      const dayMonth = dt.toLocaleDateString("pt-BR", { day: "2-digit", month: "2-digit" });
+      const weekday = dt.toLocaleDateString("pt-BR", { weekday: "long" });
+      return `${dayMonth} • ${weekday}`;
+    }
+
+    function escapeHTML(str = "") {
+      return str
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#039;");
+    }
+
+    let toastTimer = null;
+    function showToast(msg) {
+      toastEl.textContent = msg;
+      toastEl.classList.add("show");
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => toastEl.classList.remove("show"), 2600);
+    }
+
+    // ============================================================
+    // 6. AUTENTICAÇÃO
+    // ============================================================
+    onAuthStateChanged(auth, (user) => {
+      loadingScreen.classList.add("hidden");
+
+      if (user) {
+        isAdmin = (user.email || "").toLowerCase() === ADMIN_EMAIL.toLowerCase();
+        loginScreen.classList.add("hidden");
+        appScreen.classList.remove("hidden");
+
+        if (isAdmin) {
+          roleBadge.textContent = "Administrador";
+          roleBadge.className = "role-badge role-admin";
+          btnAddFab.classList.remove("hidden");
+        } else {
+          roleBadge.textContent = "Acompanhamento";
+          roleBadge.className = "role-badge role-viewer";
+          btnAddFab.classList.add("hidden");
+        }
+
+        subscribeToShifts();
+      } else {
+        if (unsubscribeShifts) {
+          unsubscribeShifts();
+          unsubscribeShifts = null;
+        }
+        allShifts = [];
+        appScreen.classList.add("hidden");
+        loginScreen.classList.remove("hidden");
+      }
+    });
+
+    loginForm.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      loginError.classList.add("hidden");
+      btnLogin.disabled = true;
+      btnLogin.textContent = "Entrando...";
+
+      const email = document.getElementById("login-email").value.trim();
+      const password = document.getElementById("login-password").value;
+
+      try {
+        await signInWithEmailAndPassword(auth, email, password);
+        loginForm.reset();
+      } catch (err) {
+        let msg = "Não foi possível entrar. Verifique e-mail e senha.";
+        if (err.code === "auth/too-many-requests") {
+          msg = "Muitas tentativas. Aguarde alguns instantes e tente novamente.";
+        }
+        loginError.textContent = msg;
+        loginError.classList.remove("hidden");
+      } finally {
+        btnLogin.disabled = false;
+        btnLogin.textContent = "Entrar";
+      }
+    });
+
+    btnLogout.addEventListener("click", async () => {
+      await signOut(auth);
+      showToast("Sessão encerrada");
+    });
+
+    // ============================================================
+    // 7. FIRESTORE (TEMPO REAL)
+    // ============================================================
+    function subscribeToShifts() {
+      if (unsubscribeShifts) unsubscribeShifts();
+
+      const q = query(collection(db, "escalas"), orderBy("date", "asc"));
+      unsubscribeShifts = onSnapshot(q, (snapshot) => {
+        allShifts = snapshot.docs.map(docSnap => ({
+          id: docSnap.id,
+          ...docSnap.data()
+        }));
+
+        // Ordena por data e horário de início
+        allShifts.sort((a, b) => {
+          if (a.date !== b.date) return a.date.localeCompare(b.date);
+          return (a.startTime || "").localeCompare(b.startTime || "");
+        });
+
+        renderAll();
+      }, (error) => {
+        console.error("Erro ao carregar escalas:", error);
+        showToast("Erro ao sincronizar escalas.");
+      });
+    }
+
+    // ============================================================
+    // 8. RENDERIZAÇÃO
+    // ============================================================
+    function getMonthShifts() {
+      const prefix = `${currentYear}-${String(currentMonth + 1).padStart(2, "0")}-`;
+      return allShifts.filter(s => s.date && s.date.startsWith(prefix));
+    }
+
+    function renderAll() {
+      const monthDate = new Date(currentYear, currentMonth, 1);
+      monthLabel.textContent = monthDate.toLocaleDateString("pt-BR", {
+        month: "long",
+        year: "numeric"
+      });
+
+      const monthShifts = getMonthShifts();
+      renderSummary(monthShifts);
+      renderCalendar(monthShifts);
+      renderList(monthShifts);
+    }
+
+    function renderSummary(monthShifts) {
+      const counts = {};
+      monthShifts.forEach(s => {
+        counts[s.type] = (counts[s.type] || 0) + 1;
+      });
+
+      let html = `
+        <div class="summary-pill ${activeTypeFilter === null ? "active" : ""}" data-type="">
+          <span>Total no mês</span>
+          <span class="count">${monthShifts.length}</span>
+        </div>
+      `;
+
+      SHIFT_TYPES.forEach(t => {
+        const qtd = counts[t.name] || 0;
+        if (qtd > 0) {
+          html += `
+            <div class="summary-pill ${activeTypeFilter === t.name ? "active" : ""}" data-type="${escapeHTML(t.name)}">
+              <span class="dot" style="background: ${t.color};"></span>
+              <span>${escapeHTML(t.name)}</span>
+              <span class="count">${qtd}</span>
+            </div>
+          `;
+        }
+      });
+
+      summaryStrip.innerHTML = html;
+
+      summaryStrip.querySelectorAll(".summary-pill").forEach(pill => {
+        pill.addEventListener("click", () => {
+          const t = pill.getAttribute("data-type");
+          activeTypeFilter = t ? (activeTypeFilter === t ? null : t) : null;
+          renderAll();
+        });
+      });
+    }
+
+    function renderCalendar(monthShifts) {
+      const firstDayOfWeek = new Date(currentYear, currentMonth, 1).getDay();
+      const daysInMonth = new Date(currentYear, currentMonth + 1, 0).getDate();
+      const todayISO = formatDateISO(today.getFullYear(), today.getMonth(), today.getDate());
+
+      // Agrupa escalas filtradas por data
+      const byDate = {};
+      monthShifts.forEach(s => {
+        if (activeTypeFilter && s.type !== activeTypeFilter) return;
+        if (!byDate[s.date]) byDate[s.date] = [];
+        byDate[s.date].push(s);
+      });
+
+      let html = "";
+
+      for (let i = 0; i < firstDayOfWeek; i++) {
+        html += `<div class="day-cell empty"></div>`;
+      }
+
+      for (let day = 1; day <= daysInMonth; day++) {
+        const iso = formatDateISO(currentYear, currentMonth, day);
+        const dayShifts = byDate[iso] || [];
+        const classes = ["day-cell"];
+        if (iso === todayISO) classes.push("today");
+        if (iso === selectedDateStr) classes.push("selected");
+
+        const dotsHtml = dayShifts.map(s => {
+          const color = SHIFT_COLOR_MAP[s.type] || "#CCFF00";
+          return `<span class="day-dot" style="background:${color};"></span>`;
+        }).join("");
+
+        const tagsHtml = dayShifts.slice(0, 2).map(s => {
+          const color = SHIFT_COLOR_MAP[s.type] || "#CCFF00";
+          return `<span class="day-tag-desktop" style="background:${color};">${escapeHTML(s.type)}</span>`;
+        }).join("") + (dayShifts.length > 2 ? `<span style="font-size:0.65rem;color:var(--accent);font-weight:700;">+${dayShifts.length - 2}</span>` : "");
+
+        html += `
+          <div class="${classes.join(" ")}" data-date="${iso}">
+            <span class="day-num">${day}</span>
+            <div class="day-dots">${dotsHtml}</div>
+            ${tagsHtml}
+          </div>
+        `;
+      }
+
+      daysGrid.innerHTML = html;
+
+      daysGrid.querySelectorAll(".day-cell[data-date]").forEach(cell => {
+        cell.addEventListener("click", () => {
+          selectedDateStr = cell.getAttribute("data-date");
+          viewMode = "day";
+          updateViewTabs();
+          renderAll();
+        });
+      });
+    }
+
+    function renderList(monthShifts) {
+      let filtered = monthShifts;
+
+      if (activeTypeFilter) {
+        filtered = filtered.filter(s => s.type === activeTypeFilter);
+      }
+
+      if (viewMode === "day") {
+        filtered = filtered.filter(s => s.date === selectedDateStr);
+        listTitle.textContent = `Escalas de ${formatDisplayDate(selectedDateStr)}`;
+      } else {
+        listTitle.textContent = activeTypeFilter
+          ? `${activeTypeFilter} (${filtered.length})`
+          : `Escalas do mês (${filtered.length})`;
+      }
+
+      if (filtered.length === 0) {
+        shiftsList.innerHTML = `
+          <div class="empty-state">
+            ${viewMode === "day"
+              ? "Nenhuma escala cadastrada para este dia."
+              : "Nenhuma escala encontrada neste mês."}
+          </div>
+        `;
+        return;
+      }
+
+      shiftsList.innerHTML = filtered.map(s => {
+        const color = SHIFT_COLOR_MAP[s.type] || "#CCFF00";
+        const timeText = s.startTime && s.endTime
+          ? `${s.startTime} às ${s.endTime}`
+          : s.startTime
+            ? `Início: ${s.startTime}`
+            : s.endTime
+              ? `Término: ${s.endTime}`
+              : "Horário não informado";
+
+        const adminButtons = isAdmin ? `
+          <div class="shift-actions">
+            <button class="btn-icon btn-edit" data-id="${s.id}" title="Editar" aria-label="Editar">&#9998;</button>
+            <button class="btn-icon btn-delete" data-id="${s.id}" title="Excluir" aria-label="Excluir" style="color:var(--danger);">&#128465;</button>
+          </div>
+        ` : "";
+
+        return `
+          <article class="shift-card" style="border-left-color: ${color};">
+            <div class="shift-info">
+              <div class="shift-top">
+                <span class="shift-type-badge" style="background: ${color};">${escapeHTML(s.type)}</span>
+                <span class="shift-date-text">${escapeHTML(formatDisplayDate(s.date))}</span>
+              </div>
+              <div class="shift-meta">
+                <span>&#128337; ${escapeHTML(timeText)}</span>
+                ${s.location ? `<span>&#128205; ${escapeHTML(s.location)}</span>` : ""}
+              </div>
+              ${s.notes ? `<div class="shift-obs">${escapeHTML(s.notes)}</div>` : ""}
+            </div>
+            ${adminButtons}
+          </article>
+        `;
+      }).join("");
+
+      if (isAdmin) {
+        shiftsList.querySelectorAll(".btn-edit").forEach(btn => {
+          btn.addEventListener("click", () => {
+            const item = allShifts.find(s => s.id === btn.dataset.id);
+            if (item) openModal(item);
+          });
+        });
+
+        shiftsList.querySelectorAll(".btn-delete").forEach(btn => {
+          btn.addEventListener("click", () => handleDelete(btn.dataset.id));
+        });
+      }
+    }
+
+    function updateViewTabs() {
+      tabMonth.classList.toggle("active", viewMode === "month");
+      tabDay.classList.toggle("active", viewMode === "day");
+    }
+
+    // ============================================================
+    // 9. NAVEGAÇÃO E CONTROLES
+    // ============================================================
+    btnPrevMonth.addEventListener("click", () => {
+      currentMonth--;
+      if (currentMonth < 0) {
+        currentMonth = 11;
+        currentYear--;
+      }
+      viewMode = "month";
+      updateViewTabs();
+      renderAll();
+    });
+
+    btnNextMonth.addEventListener("click", () => {
+      currentMonth++;
+      if (currentMonth > 11) {
+        currentMonth = 0;
+        currentYear++;
+      }
+      viewMode = "month";
+      updateViewTabs();
+      renderAll();
+    });
+
+    btnToday.addEventListener("click", () => {
+      const now = new Date();
+      currentYear = now.getFullYear();
+      currentMonth = now.getMonth();
+      selectedDateStr = formatDateISO(currentYear, currentMonth, now.getDate());
+      activeTypeFilter = null;
+      viewMode = "day";
+      updateViewTabs();
+      renderAll();
+    });
+
+    tabMonth.addEventListener("click", () => {
+      viewMode = "month";
+      updateViewTabs();
+      renderAll();
+    });
+
+    tabDay.addEventListener("click", () => {
+      viewMode = "day";
+      updateViewTabs();
+      renderAll();
+    });
+
+    // ============================================================
+    // 10. MODAL CRUD (SOMENTE ADMIN)
+    // ============================================================
+    function openModal(shift = null) {
+      if (!isAdmin) return;
+
+      if (shift) {
+        modalTitle.textContent = "Editar Escala";
+        shiftIdInput.value = shift.id;
+        shiftDateInput.value = shift.date || "";
+        shiftTypeSelect.value = shift.type || SHIFT_TYPES[0].name;
+        shiftStartInput.value = shift.startTime || "";
+        shiftEndInput.value = shift.endTime || "";
+        shiftLocationInput.value = shift.location || "";
+        shiftNotesInput.value = shift.notes || "";
+      } else {
+        modalTitle.textContent = "Nova Escala";
+        shiftForm.reset();
+        shiftIdInput.value = "";
+        shiftDateInput.value = selectedDateStr;
+        shiftTypeSelect.value = SHIFT_TYPES[0].name;
+      }
+
+      shiftModal.classList.remove("hidden");
+    }
+
+    function closeModal() {
+      shiftModal.classList.add("hidden");
+    }
+
+    btnAddFab.addEventListener("click", () => openModal(null));
+    btnCloseModal.addEventListener("click", closeModal);
+    btnCancelModal.addEventListener("click", closeModal);
+    shiftModal.addEventListener("click", (e) => {
+      if (e.target === shiftModal) closeModal();
+    });
+
+    shiftForm.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      if (!isAdmin) return;
+
+      btnSaveShift.disabled = true;
+      btnSaveShift.textContent = "Salvando...";
+
+      const payload = {
+        date: shiftDateInput.value,
+        type: shiftTypeSelect.value,
+        startTime: shiftStartInput.value || "",
+        endTime: shiftEndInput.value || "",
+        location: shiftLocationInput.value.trim(),
+        notes: shiftNotesInput.value.trim(),
+        updatedAt: serverTimestamp()
+      };
+
+      const id = shiftIdInput.value;
+
+      try {
+        if (id) {
+          await updateDoc(doc(db, "escalas", id), payload);
+          showToast("Escala atualizada!");
+        } else {
+          payload.createdAt = serverTimestamp();
+          await addDoc(collection(db, "escalas"), payload);
+          showToast("Escala cadastrada!");
+        }
+
+        // Move o calendário para o mês da data salva
+        const dt = parseLocalDate(payload.date);
+        currentYear = dt.getFullYear();
+        currentMonth = dt.getMonth();
+        selectedDateStr = payload.date;
+
+        closeModal();
+      } catch (err) {
+        console.error("Erro ao salvar:", err);
+        showToast("Erro ao salvar escala.");
+      } finally {
+        btnSaveShift.disabled = false;
+        btnSaveShift.textContent = "Salvar";
+      }
+    });
+
+    async function handleDelete(id) {
+      if (!isAdmin) return;
+      if (!confirm("Deseja realmente excluir esta escala?")) return;
+
+      try {
+        await deleteDoc(doc(db, "escalas", id));
+        showToast("Escala excluída!");
+      } catch (err) {
+        console.error("Erro ao excluir:", err);
+        showToast("Erro ao excluir escala.");
+      }
+    }
+  </script>
+</body>
+</html>
